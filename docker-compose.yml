@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shopbox-app
+    working_dir: /var/www/shopbox
+    volumes:
+      - ./:/var/www/shopbox
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=shopbox
+      - DB_USERNAME=shopbox
+      - DB_PASSWORD=shopbox
+
+  db:
+    image: mariadb:11
+    container_name: shopbox-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: shopbox
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: shopbox
+      MYSQL_PASSWORD: shopbox
+    ports:
+      - "33066:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
