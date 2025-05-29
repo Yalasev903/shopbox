@@ -43,8 +43,89 @@ curl -X POST http://localhost:8000/api/register \
 
 ## 🧑‍💻 Функциональность (реализовано/планируется)
 
-*
+🔒 Аутентификация (API)
+Используется Laravel Sanctum.
 
+Регистрация
+```bash
+curl -X POST http://localhost:8000/api/register \
+-H "Content-Type: application/json" \
+-d '{"name":"testuser","email":"testuser@example.com","password":"password","password_confirmation":"password"}'
+Вход и получение токена
+
+
+curl -X POST http://localhost:8000/api/login \
+-H "Content-Type: application/json" \
+-d '{"email":"testuser@example.com","password":"password"}'
+Получить данные авторизованного пользователя
+
+curl -X GET http://localhost:8000/api/user \
+-H "Authorization: Bearer <твой_токен>"
+🧑‍💻 Проверка CRUD API
+NB: Для операций POST, PATCH, DELETE желательно использовать авторизацию (добавляй заголовок -H "Authorization: Bearer <токен>").
+
+1. Категории
+Создать категорию (через tinker)
+
+php artisan tinker
+\App\Models\Category::create(['name' => 'Телефоны']);
+exit
+Получить список категорий
+
+curl -X GET http://localhost:8000/api/categories
+2. Товары
+Получить список товаров (с фильтрами)
+
+curl -X GET http://localhost:8000/api/products
+curl -G http://localhost:8000/api/products --data-urlencode "category_id=1" --data-urlencode "price_min=100" --data-urlencode "price_max=1000" --data-urlencode "sort=popularity"
+Создать товар
+
+curl -X POST http://localhost:8000/api/products \
+  -H "Authorization: Bearer <твой_токен>" \
+  -F "name=iPhone 15" \
+  -F "description=Самый новый смартфон Apple" \
+  -F "price=999.99" \
+  -F "category_id=1"
+Получить один товар
+
+curl -X GET http://localhost:8000/api/products/1
+Обновить товар
+
+curl -X PATCH http://localhost:8000/api/products/1 \
+  -H "Authorization: Bearer <твой_токен>" \
+  -H "Content-Type: application/json" \
+  -d '{"price":899.99}'
+Удалить товар
+
+curl -X DELETE http://localhost:8000/api/products/1 \
+  -H "Authorization: Bearer <твой_токен>"
+3. Комментарии к товарам
+Получить комментарии к товару
+
+curl -X GET http://localhost:8000/api/products/1/comments
+Добавить комментарий (авторизованный)
+
+curl -X POST http://localhost:8000/api/comments \
+  -H "Authorization: Bearer <твой_токен>" \
+  -H "Content-Type: application/json" \
+  -d '{"product_id":1, "comment":"Отличный телефон!"}'
+Удалить комментарий (авторизованный)
+
+curl -X DELETE http://localhost:8000/api/comments/1 \
+  -H "Authorization: Bearer <твой_токен>"
+4. История покупок (orders)
+Получить историю заказов пользователя (авторизованный)
+
+curl -X GET http://localhost:8000/api/orders \
+  -H "Authorization: Bearer <твой_токен>"
+Создать заказ (авторизованный)
+
+curl -X POST http://localhost:8000/api/orders \
+  -H "Authorization: Bearer <твой_токен>" \
+  -H "Content-Type: application/json" \
+  -d '{"items":[{"product_id":1,"quantity":2}]}'
+
+```
 ---
 
 ## ⚙️ Docker окружение
